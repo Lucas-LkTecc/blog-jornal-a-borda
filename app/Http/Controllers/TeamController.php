@@ -31,6 +31,8 @@ class TeamController extends Controller
             return !empty($dept) ? $dept : 'Geral';
         });
 
-        return view('team', compact('team'));
+        $totalMenbers = $users->count();
+
+        return view('team', compact('team', 'totalMenbers'));
     }
 }

@@ -110,4 +110,18 @@ class User extends Authenticatable
     {
         return $this->isAdmin() || $this->isEditor();
     }
+
+    public function getAvatarAttribute(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        // Converte URLs antigas (ex: http://localhost/storage/...) para caminho relativo
+        if (preg_match('#^https?://[^/]+(/storage/.+)$#i', $value, $matches)) {
+            return $matches[1];
+        }
+
+        return $value;
+    }
 }

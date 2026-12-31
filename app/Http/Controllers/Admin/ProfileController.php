@@ -63,7 +63,7 @@ class ProfileController extends Controller
                 $file = $request->file('avatar');
                 $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
                 $path = $file->storeAs('users/avatars', $filename, 'public');
-                $user->avatar = Storage::disk('public')->url($path);
+                $user->avatar = '/storage/' . $path;
             }
         } else {
             // Atualizar dados do perfil (Nome, Email, Setor, Cargo, Bio)
@@ -110,7 +110,7 @@ class ProfileController extends Controller
     private function deleteOldAvatar(?string $avatarUrl): void
     {
         if ($avatarUrl && (str_contains($avatarUrl, '/storage/users/avatars/') || str_contains($avatarUrl, '/storage/avatars/'))) {
-            $oldPath = str_replace(Storage::disk('public')->url(''), '', $avatarUrl);
+            $oldPath = preg_replace('#^.*/storage/#', '', $avatarUrl);
             if (Storage::disk('public')->exists($oldPath)) {
                 Storage::disk('public')->delete($oldPath);
             }

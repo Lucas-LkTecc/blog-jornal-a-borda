@@ -96,7 +96,7 @@ class UserController extends Controller
             'department'  => ['nullable', 'string', 'max:100'],
             'position'    => ['nullable', 'string', 'max:255'],
             'bio'         => ['nullable', 'string', 'max:2000'],
-            'avatar'      => ['nullable', 'url', 'max:500'],
+            'avatar'      => ['nullable', 'string', 'max:500'],
         ]);
 
         // Ajusta a coluna role no MySQL antes de persistir o novo usuário
@@ -146,7 +146,7 @@ class UserController extends Controller
             'department'  => ['nullable', 'string', 'max:100'],
             'position'    => ['nullable', 'string', 'max:255'],
             'bio'         => ['nullable', 'string', 'max:2000'],
-            'avatar'      => ['nullable', 'url', 'max:500'],
+            'avatar'      => ['nullable', 'srting,*', 'max:500'],
             'avatar_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,gif,webp', 'max:2048'],
             'password'    => ['nullable', 'min:8', 'confirmed'],
         ]);
@@ -164,14 +164,14 @@ class UserController extends Controller
 
         if ($request->hasFile('avatar_file')) {
             if ($user->avatar && str_contains($user->avatar, '/storage/users/avatars/')) {
-                $oldPath = str_replace(Storage::disk('public')->url(''), '', $user->avatar);
+                $oldPath = preg_replace('#^.*/storage/#', '', $user->avatar);
                 if (Storage::disk('public')->exists($oldPath)) {
                     Storage::disk('public')->delete($oldPath);
                 }
             }
 
             $path = $request->file('avatar_file')->store('users/avatars', 'public');
-            $user->avatar = Storage::disk('public')->url($path);
+            $user->avatar = '/storage/' . $path;
         }
 
         if (!empty($validated['password'])) {
